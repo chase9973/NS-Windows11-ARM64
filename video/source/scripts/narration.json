@@ -1,0 +1,172 @@
+{
+  "voice": "zh-CN-YunjianNeural",
+  "rate": "+0%",
+  "segments": [
+    {
+      "id": "hook",
+      "section": 1,
+      "slide": "title_hook",
+      "footage": {
+        "start": 36,
+        "loop": true
+      },
+      "text": "这是一台 Switch V2。现在，它跑的是完整版 Windows 11 ARM64。不是串流，也不是只能看看设置——GPU 硬件加速、CPU 2.4GHz、风扇可控、Joy-Con 插上就能用。"
+    },
+    {
+      "id": "gpu",
+      "section": 1,
+      "slide": "gpu_results",
+      "footage": {
+        "start": 74,
+        "loop": true
+      },
+      "text": "先看结果。设备管理器里是 Tegra X1 GM20B，显示驱动版本 0.1.0.161；任务管理器能看到 GPU 占用，桌面合成不再只靠 CPU 软渲染。"
+    },
+    {
+      "id": "desktop",
+      "section": 1,
+      "slide": "sys_results",
+      "footage": {
+        "start": 42,
+        "loop": true
+      },
+      "text": "蓝桌面、设置、任务管理器都正常；WiFi 连上 5GHz，蓝牙和音频也都在。"
+    },
+    {
+      "id": "cpu",
+      "section": 1,
+      "slide": "cpu_results",
+      "footage": {
+        "start": 36,
+        "loop": true
+      },
+      "text": "CPU 从默认 1.78GHz，验证过 2.4 和 2.6 两档；2.6 在 GPU 同时开启时稳定性不够，最终保留 2.4GHz，实测 2400 兆赫兹。内存保持 1600MHz。"
+    },
+    {
+      "id": "fan",
+      "section": 1,
+      "slide": "fan_results",
+      "footage": null,
+      "text": "风扇驱动 1.0.0.39 也正常启动：设备名改成 SwitchFanCtl，背光可用，手动调速可以拉动；温度传感器还在调，但不再是黄色感叹号。"
+    },
+    {
+      "id": "joycon",
+      "section": 1,
+      "slide": "joycon_results",
+      "footage": null,
+      "text": "左右 Joy-Con 插上导轨，ACPI 设备 SWOA0910 正常枚举，VHF HID 子设备创建成功，手柄不再报错，可以识别输入。"
+    },
+    {
+      "id": "before",
+      "section": 1,
+      "slide": "before",
+      "footage": null,
+      "text": "但几小时前，它还是三块砖：GPU 只有 KMD、没有 UMD，桌面黑屏；风扇和 swbatt 抢同一个设备名，报 0x1F；Joy-Con 的 JPWR 查询返回 0，驱动拒绝启动。设备管理器里，三个黄色感叹号，一个不少。"
+    },
+    {
+      "id": "outro",
+      "section": 1,
+      "slide": "section1_outro",
+      "footage": null,
+      "text": "所以问题不在某一个驱动，而在一条链。下面按理论实现，一层一层拆开。"
+    },
+    {
+      "id": "boot",
+      "section": 2,
+      "slide": "boot_chain",
+      "footage": null,
+      "text": "整条启动链是：Hekate L4T → BL31 → shim → UEFI → Windows Boot Manager。UEFI 的 DSDT 里补了五个 ACPI 设备：GPU0、FAN0、I2C1、GPI0、JYC0。"
+    },
+    {
+      "id": "why_black",
+      "section": 2,
+      "slide": "why_black",
+      "footage": null,
+      "text": "Windows 桌面合成是 DWM 做的，它强制走 WDDM 硬件路径。只有 KMD 时，DWM 找不到可用的 D3D 用户态驱动，结果就是黑屏。"
+    },
+    {
+      "id": "gpu_stack",
+      "section": 2,
+      "slide": "gpu_stack",
+      "footage": null,
+      "text": "完整链路是：DWM → tgd3d UMD，把 D3D10 翻译成 Vulkan → NVK 开源 Vulkan 驱动 → KMD 0.1.0.161，native submit → GM20B。KMD 状态里 HardwareStage 走到 0x13A，PanelStatus=0，GPU 729.6MHz、800mV。"
+    },
+    {
+      "id": "permit",
+      "section": 2,
+      "slide": "permit",
+      "footage": null,
+      "text": "关键是 native submit 和启动许可：AllowNativeBoot，或者 TgGpuBootTest161.bin；显示类键里的四个 UserModeDriverName 槽和 VulkanDriverName，分别指向 tgd3d 和 NVK 的 ICD。"
+    },
+    {
+      "id": "gpio",
+      "section": 2,
+      "slide": "gpio_fix",
+      "footage": null,
+      "text": "第一个坑：GPI0 的八个中断必须拆成八个独立 Interrupt，不能塞进一个数组；否则 Tegra210 GPIO 驱动起不来，Joy-Con 就拿不到 GPIO 资源。"
+    },
+    {
+      "id": "joycon_fix",
+      "section": 2,
+      "slide": "joycon_fix",
+      "footage": null,
+      "text": "第二个坑：Joy-Con 的 JPWR(2) 必须返回 Iowa 主板 ID 0x4A430002。注入的 ASL 没定义编译宏，返回了 0，驱动直接拒绝启动；另外 _DEP 会让设备不枚举，去掉之后才出现。"
+    },
+    {
+      "id": "fan_fix",
+      "section": 2,
+      "slide": "fan_fix",
+      "footage": null,
+      "text": "第三个坑：风扇驱动和 swbatt 抢同一个设备名 SwitchBacklight，报 0x1F、0xC0000035。改名 SwitchFanCtl、INF 升到 1.0.0.39，才真正替换掉旧驱动。"
+    },
+    {
+      "id": "cpu_verify",
+      "section": 2,
+      "slide": "cpu_verify",
+      "footage": null,
+      "text": "CPU 2.4GHz 对应 PLLX 0x00007D02、VOUT 0xC8；验证不是看设备管理器一眼，而是三层：KMD 参数、UMD/ICD 注册、DWM 实际合成。最终一个包，Hekate 里只剩一个 Windows 入口。"
+    },
+    {
+      "id": "contrib",
+      "section": 3,
+      "slide": "contrib",
+      "footage": null,
+      "text": "这次我们主要做了四块：ACPI/DSDT 修补——GPI0 八中断、JYC0 board ID、去掉 _DEP；风扇设备名冲突修复与 INF 升级；打通 NVK/tgd3d 的 ARM64 构建链——MSVC 主机 proc-macro、LLVM-MinGW 目标、预生成 nvkcl；还有最终启动项、驱动安装和卡上整合。"
+    },
+    {
+      "id": "thanks",
+      "section": 3,
+      "slide": "thanks_upstream",
+      "footage": null,
+      "text": "站在前人肩膀上：感谢 ruje0504-2、滴滴滴耶耶 的 mesa-switch-woa、Windows-for-Switch-Drivers，以及参考视频；感谢 WinX 项目、Mesa、NVK、nouveau 社区、Hekate 和 CTCaer、Atmosphere、Switchroot、Linux Tegra、EDK2。"
+    },
+    {
+      "id": "tools",
+      "section": 3,
+      "slide": "thanks_tools",
+      "footage": null,
+      "text": "也感谢 MSVC、LLVM-MinGW、Rust、WDK 这些工具链，感谢 DeepSeek 的 AI 协作，以及所有开源贡献者。"
+    },
+    {
+      "id": "author",
+      "section": 3,
+      "slide": "author",
+      "footage": null,
+      "text": "本项目由 秋实 发起、实现并完成测试。"
+    },
+    {
+      "id": "roadmap",
+      "section": 3,
+      "slide": "roadmap",
+      "footage": null,
+      "text": "接下来：把补丁整理进开源仓库、写安装教程，继续修风扇温度传感器和更多游戏兼容。"
+    },
+    {
+      "id": "cta",
+      "section": 3,
+      "slide": "end",
+      "footage": null,
+      "text": "仓库和安装说明在简介；觉得有用点个 Star。感谢观看。"
+    }
+  ]
+}

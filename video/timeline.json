@@ -1,0 +1,234 @@
+{
+  "total": 360.492,
+  "segments": [
+    {
+      "id": "cold_open",
+      "slide": "cold_open",
+      "start": 0.0,
+      "dur": 6.9,
+      "audio_start": null,
+      "audio_dur": 0.0,
+      "footage": 40.0
+    },
+    {
+      "id": "hook",
+      "slide": "title_hook",
+      "start": 6.9,
+      "dur": 17.028,
+      "audio_start": 6.9,
+      "audio_dur": 16.128,
+      "text": "这是一台 Switch V2。现在，它跑的是完整版 Windows 11 ARM64。不是串流，也不是只能看看设置——GPU 硬件加速、CPU 2.4GHz、风扇可控、Joy-Con 插上就能用。",
+      "footage": 36.0
+    },
+    {
+      "id": "gpu",
+      "slide": "gpu_results",
+      "start": 23.928,
+      "dur": 14.844,
+      "audio_start": 23.928,
+      "audio_dur": 13.944,
+      "text": "先看结果。设备管理器里是 Tegra X1 GM20B，显示驱动版本 0.1.0.161；任务管理器能看到 GPU 占用，桌面合成不再只靠 CPU 软渲染。",
+      "footage": 78.0
+    },
+    {
+      "id": "desktop",
+      "slide": "sys_results",
+      "start": 38.772,
+      "dur": 8.58,
+      "audio_start": 38.772,
+      "audio_dur": 7.68,
+      "text": "蓝桌面、设置、任务管理器都正常；WiFi 连上 5GHz，蓝牙和音频也都在。",
+      "footage": 42.0
+    },
+    {
+      "id": "cpu",
+      "slide": "cpu_results",
+      "start": 47.352,
+      "dur": 17.796,
+      "audio_start": 47.352,
+      "audio_dur": 16.896,
+      "text": "CPU 从默认 1.78GHz，验证过 2.4 和 2.6 两档；2.6 在 GPU 同时开启时稳定性不够，最终保留 2.4GHz，实测 2400 兆赫兹。内存保持 1600MHz。",
+      "footage": 82.0
+    },
+    {
+      "id": "fan",
+      "slide": "fan_results",
+      "start": 65.148,
+      "dur": 13.86,
+      "audio_start": 65.148,
+      "audio_dur": 12.96,
+      "text": "风扇驱动 1.0.0.39 也正常启动：设备名改成 SwitchFanCtl，背光可用，手动调速可以拉动；温度传感器还在调，但不再是黄色感叹号。",
+      "footage": null
+    },
+    {
+      "id": "joycon",
+      "slide": "joycon_results",
+      "start": 79.008,
+      "dur": 12.18,
+      "audio_start": 79.008,
+      "audio_dur": 11.28,
+      "text": "左右 Joy-Con 插上导轨，ACPI 设备 SWOA0910 正常枚举，VHF HID 子设备创建成功，手柄不再报错，可以识别输入。",
+      "footage": null
+    },
+    {
+      "id": "before",
+      "slide": "before",
+      "start": 91.188,
+      "dur": 20.364,
+      "audio_start": 91.188,
+      "audio_dur": 19.464,
+      "text": "但几小时前，它还是三块砖：GPU 只有 KMD、没有 UMD，桌面黑屏；风扇和 swbatt 抢同一个设备名，报 0x1F；Joy-Con 的 JPWR 查询返回 0，驱动拒绝启动。设备管理器里，三个黄色感叹号，一个不少。",
+      "footage": null
+    },
+    {
+      "id": "outro",
+      "slide": "section1_outro",
+      "start": 111.552,
+      "dur": 10.508,
+      "audio_start": 111.552,
+      "audio_dur": 7.608,
+      "text": "所以问题不在某一个驱动，而在一条链。下面按理论实现，一层一层拆开。",
+      "footage": null
+    },
+    {
+      "id": "boot",
+      "slide": "boot_chain",
+      "start": 122.06,
+      "dur": 15.42,
+      "audio_start": 122.06,
+      "audio_dur": 14.52,
+      "text": "整条启动链是：Hekate L4T → BL31 → shim → UEFI → Windows Boot Manager。UEFI 的 DSDT 里补了五个 ACPI 设备：GPU0、FAN0、I2C1、GPI0、JYC0。",
+      "footage": null
+    },
+    {
+      "id": "why_black",
+      "slide": "why_black",
+      "start": 137.48,
+      "dur": 13.572,
+      "audio_start": 137.48,
+      "audio_dur": 12.672,
+      "text": "Windows 桌面合成是 DWM 做的，它强制走 WDDM 硬件路径。只有 KMD 时，DWM 找不到可用的 D3D 用户态驱动，结果就是黑屏。",
+      "footage": null
+    },
+    {
+      "id": "gpu_stack",
+      "slide": "gpu_stack",
+      "start": 151.052,
+      "dur": 24.144,
+      "audio_start": 151.052,
+      "audio_dur": 21.744,
+      "text": "完整链路是：DWM → tgd3d UMD，把 D3D10 翻译成 Vulkan → NVK 开源 Vulkan 驱动 → KMD 0.1.0.161，native submit → GM20B。KMD 状态里 HardwareStage 走到 0x13A，PanelStatus=0，GPU 729.6MHz、800mV。",
+      "footage": null
+    },
+    {
+      "id": "permit",
+      "slide": "permit",
+      "start": 175.196,
+      "dur": 15.804,
+      "audio_start": 175.196,
+      "audio_dur": 14.904,
+      "text": "关键是 native submit 和启动许可：AllowNativeBoot，或者 TgGpuBootTest161.bin；显示类键里的四个 UserModeDriverName 槽和 VulkanDriverName，分别指向 tgd3d 和 NVK 的 ICD。",
+      "footage": null
+    },
+    {
+      "id": "gpio",
+      "slide": "gpio_fix",
+      "start": 191.0,
+      "dur": 13.356,
+      "audio_start": 191.0,
+      "audio_dur": 12.456,
+      "text": "第一个坑：GPI0 的八个中断必须拆成八个独立 Interrupt，不能塞进一个数组；否则 Tegra210 GPIO 驱动起不来，Joy-Con 就拿不到 GPIO 资源。",
+      "footage": null
+    },
+    {
+      "id": "joycon_fix",
+      "slide": "joycon_fix",
+      "start": 204.356,
+      "dur": 19.236,
+      "audio_start": 204.356,
+      "audio_dur": 18.336,
+      "text": "第二个坑：Joy-Con 的 JPWR(2) 必须返回 Iowa 主板 ID 0x4A430002。注入的 ASL 没定义编译宏，返回了 0，驱动直接拒绝启动；另外 _DEP 会让设备不枚举，去掉之后才出现。",
+      "footage": null
+    },
+    {
+      "id": "fan_fix",
+      "slide": "fan_fix",
+      "start": 223.592,
+      "dur": 17.796,
+      "audio_start": 223.592,
+      "audio_dur": 16.896,
+      "text": "第三个坑：风扇驱动和 swbatt 抢同一个设备名 SwitchBacklight，报 0x1F、0xC0000035。改名 SwitchFanCtl、INF 升到 1.0.0.39，才真正替换掉旧驱动。",
+      "footage": null
+    },
+    {
+      "id": "cpu_verify",
+      "slide": "cpu_verify",
+      "start": 241.388,
+      "dur": 21.264,
+      "audio_start": 241.388,
+      "audio_dur": 18.864,
+      "text": "CPU 2.4GHz 对应 PLLX 0x00007D02、VOUT 0xC8；验证不是看设备管理器一眼，而是三层：KMD 参数、UMD/ICD 注册、DWM 实际合成。最终一个包，Hekate 里只剩一个 Windows 入口。",
+      "footage": null
+    },
+    {
+      "id": "contrib",
+      "slide": "contrib",
+      "start": 262.652,
+      "dur": 28.412,
+      "audio_start": 262.652,
+      "audio_dur": 25.512,
+      "text": "这次我们主要做了四块：ACPI/DSDT 修补——GPI0 八中断、JYC0 board ID、去掉 _DEP；风扇设备名冲突修复与 INF 升级；打通 NVK/tgd3d 的 ARM64 构建链——MSVC 主机 proc-macro、LLVM-MinGW 目标、预生成 nvkcl；还有最终启动项、驱动安装和卡上整合。",
+      "footage": null
+    },
+    {
+      "id": "thanks",
+      "slide": "thanks_upstream",
+      "start": 291.064,
+      "dur": 22.404,
+      "audio_start": 291.064,
+      "audio_dur": 18.504,
+      "text": "站在前人肩膀上：感谢 ruje0504-2、滴滴滴耶耶 的 mesa-switch-woa、Windows-for-Switch-Drivers，以及参考视频；感谢 WinX 项目、Mesa、NVK、nouveau 社区、Hekate 和 CTCaer、Atmosphere、Switchroot、Linux Tegra、EDK2。",
+      "footage": null
+    },
+    {
+      "id": "tools",
+      "slide": "thanks_tools",
+      "start": 313.468,
+      "dur": 11.068,
+      "audio_start": 313.468,
+      "audio_dur": 9.168,
+      "text": "也感谢 MSVC、LLVM-MinGW、Rust、WDK 这些工具链，感谢 DeepSeek 的 AI 协作，以及所有开源贡献者。",
+      "footage": null
+    },
+    {
+      "id": "author",
+      "slide": "author",
+      "start": 324.536,
+      "dur": 8.988,
+      "audio_start": 324.536,
+      "audio_dur": 5.088,
+      "text": "本项目由 秋实 发起、实现并完成测试。",
+      "footage": null
+    },
+    {
+      "id": "roadmap",
+      "slide": "roadmap",
+      "start": 333.524,
+      "dur": 11.948,
+      "audio_start": 333.524,
+      "audio_dur": 9.048,
+      "text": "接下来：把补丁整理进开源仓库、写安装教程，继续修风扇温度传感器和更多游戏兼容。",
+      "footage": null
+    },
+    {
+      "id": "cta",
+      "slide": "end",
+      "start": 345.472,
+      "dur": 15.02,
+      "audio_start": 345.472,
+      "audio_dur": 6.12,
+      "text": "仓库和安装说明在简介；觉得有用点个 Star。感谢观看。",
+      "footage": null
+    }
+  ]
+}

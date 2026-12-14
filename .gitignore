@@ -1,0 +1,17 @@
+# firmware / proprietary (provide your own)
+card/WINBOOT/agent/gpu/*.bin
+card/WINBOOT/agent/wifi/brcmfmac*
+card/WINBOOT/agent/bt/*.hcd
+drivers/gpu/*.bin
+# local logs / dumps / runtime files
+*.log
+*.dmp
+card/WINBOOT/agent/w64-log.txt
+card/WINBOOT/agent/diag.txt
+card/WINARM/swagent/w64-applied.cmd
+# generated media
+video/source/audio/
+video/source/videos/
+video/source/assets/
+__pycache__/
+*.pyc

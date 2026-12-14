@@ -1,0 +1,21 @@
+diff --git a/AcpiTables/Dsdt/Dsdt.asl b/AcpiTables/Dsdt/Dsdt.asl
+index 1c236b4..cb24769 100644
+--- a/AcpiTables/Dsdt/Dsdt.asl
++++ b/AcpiTables/Dsdt/Dsdt.asl
+@@ -482,15 +482,7 @@ Device (JYC0)
+     Method (JPWR, 1, Serialized) {
+         If (_STA () != 0x0F) { Return (Zero) }
+         If (Arg0 == 2) {
+-#if defined(SWITCH_BOARD_ICOSA)
+-            Return (0x4A430000)
+-#elif defined(SWITCH_BOARD_IOWA)
+-            Return (0x4A430002)
+-#elif defined(SWITCH_BOARD_AULA)
+-            Return (0x4A430003)
+-#else
+-            Return (Zero)
+-#endif
++Return (0x4A430002)
+         }
+         If (Arg0 == Zero) {
+             If (!JOWN) { Return (One) }

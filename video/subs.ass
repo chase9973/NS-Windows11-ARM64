@@ -1,0 +1,63 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+YCbCr Matrix: TV.709
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Microsoft YaHei,40,&H00FFFFFF,&H000000FF,&H00101828,&H99000000,-1,0,0,0,100,100,0,0,1,2.5,0,2,70,70,26,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:06.90,0:00:14.46,Default,,0,0,0,,这是一台 Switch V2。现在，\N它跑的是完整版 Windows 11 ARM64。不是串流，
+Dialogue: 0,0:00:14.51,0:00:22.98,Default,,0,0,0,,也不是只能看看设置——GPU 硬件加速、\NCPU 2.4GHz、风扇可控、Joy-Con 插上就能用。
+Dialogue: 0,0:00:23.93,0:00:31.44,Default,,0,0,0,,先看结果。设备管理器里是 Tegra X1 GM20B，\N显示驱动版本 0.1.0.161；
+Dialogue: 0,0:00:31.49,0:00:37.82,Default,,0,0,0,,任务管理器能看到 GPU 占用，\N桌面合成不再只靠 CPU 软渲染。
+Dialogue: 0,0:00:38.77,0:00:46.40,Default,,0,0,0,,蓝桌面、设置、任务管理器都正常；\NWiFi 连上 5GHz，蓝牙和音频也都在。
+Dialogue: 0,0:00:47.35,0:00:57.31,Default,,0,0,0,,CPU 从默认 1.78GHz，验证过 2.4 和 2.6 两档；\N2.6 在 GPU 同时开启时稳定性不够，
+Dialogue: 0,0:00:57.36,0:01:04.20,Default,,0,0,0,,最终保留 2.4GHz，实测 2400 兆赫兹。\N内存保持 1600MHz。
+Dialogue: 0,0:01:05.15,0:01:12.17,Default,,0,0,0,,风扇驱动 1.0.0.39 也正常启动：\N设备名改成 SwitchFanCtl，背光可用，
+Dialogue: 0,0:01:12.22,0:01:18.06,Default,,0,0,0,,手动调速可以拉动；温度传感器还在调，\N但不再是黄色感叹号。
+Dialogue: 0,0:01:19.01,0:01:24.68,Default,,0,0,0,,左右 Joy-Con 插上导轨，\NACPI 设备 SWOA0910 正常枚举，
+Dialogue: 0,0:01:24.73,0:01:30.24,Default,,0,0,0,,VHF HID 子设备创建成功，手柄不再报错，\N可以识别输入。
+Dialogue: 0,0:01:31.19,0:01:37.57,Default,,0,0,0,,但几小时前，它还是三块砖：GPU 只有 KMD、\N没有 UMD，桌面黑屏；
+Dialogue: 0,0:01:37.62,0:01:46.40,Default,,0,0,0,,风扇和 swbatt 抢同一个设备名，报 0x1F；\NJoy-Con 的 JPWR 查询返回 0，驱动拒绝启动。
+Dialogue: 0,0:01:46.45,0:01:50.60,Default,,0,0,0,,设备管理器里，三个黄色感叹号，一个不少。
+Dialogue: 0,0:01:51.55,0:01:59.11,Default,,0,0,0,,所以问题不在某一个驱动，而在一条链。\N下面按理论实现，一层一层拆开。
+Dialogue: 0,0:02:02.06,0:02:07.42,Default,,0,0,0,,整条启动链是：\NHekate L4T → BL31 → shim → UEFI → 
+Dialogue: 0,0:02:07.47,0:02:14.01,Default,,0,0,0,,Windows Boot Manager。\NUEFI 的 DSDT 里补了五个 ACPI 设备：GPU0、
+Dialogue: 0,0:02:14.06,0:02:16.53,Default,,0,0,0,,FAN0、I2C1、GPI0、JYC0。
+Dialogue: 0,0:02:17.48,0:02:24.88,Default,,0,0,0,,Windows 桌面合成是 DWM 做的，\N它强制走 WDDM 硬件路径。只有 KMD 时，
+Dialogue: 0,0:02:24.93,0:02:30.10,Default,,0,0,0,,DWM 找不到可用的 D3D 用户态驱动，结果就是黑屏。
+Dialogue: 0,0:02:31.05,0:02:39.29,Default,,0,0,0,,完整链路是：DWM → tgd3d UMD，\N把 D3D10 翻译成 Vulkan → NVK 开源 Vulkan 驱
+Dialogue: 0,0:02:39.34,0:02:44.43,Default,,0,0,0,,动 → KMD 0.1.0.161，\Nnative submit → GM20B。
+Dialogue: 0,0:02:44.48,0:02:52.75,Default,,0,0,0,,KMD 状态里 HardwareStage 走到 0x13A，\NPanelStatus=0，GPU 729.6MHz、800mV。
+Dialogue: 0,0:02:55.20,0:03:02.08,Default,,0,0,0,,关键是 native submit 和启动许可：\NAllowNativeBoot，或者 TgGpuBootTest161.bin；
+Dialogue: 0,0:03:02.13,0:03:07.38,Default,,0,0,0,,显示类键里的四个 UserModeDriverName 槽和 \NVulkanDriverName，
+Dialogue: 0,0:03:07.43,0:03:10.05,Default,,0,0,0,,分别指向 tgd3d 和 NVK 的 ICD。
+Dialogue: 0,0:03:11.00,0:03:16.00,Default,,0,0,0,,第一个坑：\NGPI0 的八个中断必须拆成八个独立 Interrupt，
+Dialogue: 0,0:03:16.05,0:03:20.68,Default,,0,0,0,,不能塞进一个数组；\N否则 Tegra210 GPIO 驱动起不来，
+Dialogue: 0,0:03:20.73,0:03:23.41,Default,,0,0,0,,Joy-Con 就拿不到 GPIO 资源。
+Dialogue: 0,0:03:24.36,0:03:30.35,Default,,0,0,0,,第二个坑：\NJoy-Con 的 JPWR(2) 必须返回 Iowa 主板 ID 
+Dialogue: 0,0:03:30.40,0:03:35.83,Default,,0,0,0,,0x4A430002。\N注入的 ASL 没定义编译宏，返回了 0，
+Dialogue: 0,0:03:35.88,0:03:42.64,Default,,0,0,0,,驱动直接拒绝启动；另外 _DEP 会让设备不枚举，\N去掉之后才出现。
+Dialogue: 0,0:03:43.59,0:03:48.64,Default,,0,0,0,,第三个坑：\N风扇驱动和 swbatt 抢同一个设备名 
+Dialogue: 0,0:03:48.69,0:03:55.76,Default,,0,0,0,,SwitchBacklight，\N报 0x1F、0xC0000035。改名 SwitchFanCtl、
+Dialogue: 0,0:03:55.81,0:04:00.44,Default,,0,0,0,,INF 升到 1.0.0.39，才真正替换掉旧驱动。
+Dialogue: 0,0:04:01.39,0:04:11.84,Default,,0,0,0,,CPU 2.4GHz 对应 PLLX 0x00007D02、VOUT 0xC8；\N验证不是看设备管理器一眼，而是三层：KMD 参数、
+Dialogue: 0,0:04:11.89,0:04:20.20,Default,,0,0,0,,UMD/ICD 注册、DWM 实际合成。最终一个包，\NHekate 里只剩一个 Windows 入口。
+Dialogue: 0,0:04:22.65,0:04:28.35,Default,,0,0,0,,这次我们主要做了四块：\NACPI/DSDT 修补——GPI0 八中断、
+Dialogue: 0,0:04:28.40,0:04:34.60,Default,,0,0,0,,JYC0 board ID、去掉 _DEP；\N风扇设备名冲突修复与 INF 升级；
+Dialogue: 0,0:04:34.65,0:04:40.87,Default,,0,0,0,,打通 NVK/tgd3d 的 ARM64 构建链——MSVC 主机 \Nproc-macro、
+Dialogue: 0,0:04:40.92,0:04:48.11,Default,,0,0,0,,LLVM-MinGW 目标、预生成 nvkcl；\N还有最终启动项、驱动安装和卡上整合。
+Dialogue: 0,0:04:51.06,0:04:56.62,Default,,0,0,0,,站在前人肩膀上：感谢 ruje0504-2、\N滴滴滴耶耶 的 mesa-switch-woa、
+Dialogue: 0,0:04:56.67,0:05:03.99,Default,,0,0,0,,Windows-for-Switch-Drivers，以及参考视频；\N感谢 WinX 项目、Mesa、NVK、nouveau 社区、
+Dialogue: 0,0:05:04.04,0:05:09.52,Default,,0,0,0,,Hekate 和 CTCaer、Atmosphere、Switchroot、\NLinux Tegra、EDK2。
+Dialogue: 0,0:05:13.47,0:05:20.69,Default,,0,0,0,,也感谢 MSVC、LLVM-MinGW、Rust、\NWDK 这些工具链，感谢 DeepSeek 的 AI 协作，
+Dialogue: 0,0:05:20.74,0:05:22.59,Default,,0,0,0,,以及所有开源贡献者。
+Dialogue: 0,0:05:24.54,0:05:29.57,Default,,0,0,0,,本项目由 秋实 发起、实现并完成测试。
+Dialogue: 0,0:05:33.52,0:05:42.52,Default,,0,0,0,,接下来：把补丁整理进开源仓库、写安装教程，\N继续修风扇温度传感器和更多游戏兼容。
+Dialogue: 0,0:05:45.47,0:05:51.54,Default,,0,0,0,,仓库和安装说明在简介；觉得有用点个 Star。\N感谢观看。

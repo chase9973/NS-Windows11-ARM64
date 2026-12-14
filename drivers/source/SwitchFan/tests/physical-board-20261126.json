@@ -1,0 +1,44 @@
+{
+  "hardware": "Switch Lite HDH-001, Tegra210B01. Windows 11 ARM64 build 22621, Handheld power policy.",
+  "runtime_source": "728127d9561b7e593375be9847b92049605f4738",
+  "previous_runtime_source": "e5892b05f81478c4ae4acad2ade01180829b641c",
+  "previous_version": "1.0.0.34",
+  "selected_version": "1.0.0.35",
+  "package_architecture": "ARM64",
+  "unsigned_sys_sha256": "2289674addec00e990ff51fa7a6f71e98e3195cf8f3bfd59db291dab57cdf311",
+  "candidate_package_sha256": {
+    "switchfan.inf": "b254eb0c3deb5b663b8e173b1467e6edb5f74de0e9aaf4156b0c5bbd89cf7c22",
+    "switchfan.cat": "881288daca60ebb205d18d2ef8de38be4e9f698c70d72a7dfbd32b4c84e15620",
+    "switchfan.sys": "1bdb70e94ae94ee2aeaea001bd92634540737611d28ddf4e9b93675de0731c36"
+  },
+  "change": "Add versioned 16-bit GPU rail claim/handoff tokens (TG_GPU_RAIL_QUERY_MAGIC / TG_GPU_RAIL_HANDOFF_MAGIC) and strict token-checked RELEASE_RAIL reconciliation under PmicLock alongside SensorLock D0 temperature pre-sampling.",
+  "deployment_note": "Do not invoke live UpdateDriverForPlugAndPlayDevicesW on ACPI\\SWOA0402\\0 while SwitchFan owns active CPU DFLL / VDD_CORE; stage switchfan.sys via FILE_SHARE_DELETE rename + WriteThrough copy and apply on controlled reboot.",
+  "verified_boot": {
+    "boot_record": 103136,
+    "boot_utc": "2026-11-27T05:51:15.8659336Z",
+    "active_sys_sha256": "1bdb70e94ae94ee2aeaea001bd92634540737611d28ddf4e9b93675de0731c36",
+    "device_id": "ACPI\\SWOA0402\\0",
+    "code": 0,
+    "parameters": {
+      "OpenSensorStatus": 0,
+      "ConfigureSensorStatus": 0,
+      "SensorFailures": 0,
+      "TempSoC": 39,
+      "TempBoard": 37,
+      "CpuOverclockActive": 1,
+      "CpuActualKhz": 1224000,
+      "CpuLastError": 0,
+      "EmcProbeResult": 0,
+      "Host1xFailureStage": 0,
+      "Host1xFailureStatus": 0
+    },
+    "concurrent_tdr_and_dvfs": {
+      "organic_wddm_tdr_cycles": 2,
+      "hardware_stall_fault_isr_cycles": 1,
+      "gpu_dvfs_mode": 1,
+      "sensor_failures": 0,
+      "cpu_last_error": 0,
+      "gpu_restart_preflight_status": 0
+    }
+  }
+}

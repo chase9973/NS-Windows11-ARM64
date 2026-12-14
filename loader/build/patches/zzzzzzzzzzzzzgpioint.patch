@@ -1,0 +1,24 @@
+diff --git a/AcpiTables/Dsdt/Dsdt.asl b/AcpiTables/Dsdt/Dsdt.asl
+index e8159a3..1c236b4 100644
+--- a/AcpiTables/Dsdt/Dsdt.asl
++++ b/AcpiTables/Dsdt/Dsdt.asl
+@@ -378,11 +378,14 @@ DefinitionBlock("DsdtTable.aml", "DSDT", 1, "NVIDIA", "TEGRA210", EFI_ACPI_ARM_O
+             Name (_CRS, ResourceTemplate ()
+             {
+                 Memory32Fixed (ReadWrite, 0x6000D000, 0x00001000)
+-                Interrupt (ResourceConsumer, Level, ActiveHigh, Exclusive)
+-                {
+-                    0x00000040, 0x00000041, 0x00000042, 0x00000043,
+-                    0x00000057, 0x00000077, 0x00000079, 0x0000009D
+-                }
++                Interrupt (ResourceConsumer, Level, ActiveHigh, Exclusive) { 0x40 }
++                Interrupt (ResourceConsumer, Level, ActiveHigh, Exclusive) { 0x41 }
++                Interrupt (ResourceConsumer, Level, ActiveHigh, Exclusive) { 0x42 }
++                Interrupt (ResourceConsumer, Level, ActiveHigh, Exclusive) { 0x43 }
++                Interrupt (ResourceConsumer, Level, ActiveHigh, Exclusive) { 0x57 }
++                Interrupt (ResourceConsumer, Level, ActiveHigh, Exclusive) { 0x77 }
++                Interrupt (ResourceConsumer, Level, ActiveHigh, Exclusive) { 0x79 }
++                Interrupt (ResourceConsumer, Level, ActiveHigh, Exclusive) { 0x9D }
+             })
+             Method (_STA, 0, NotSerialized) { Return (0x0F) }
+         }

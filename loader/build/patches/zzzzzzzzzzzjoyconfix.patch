@@ -1,0 +1,13 @@
+diff --git a/AcpiTables/Dsdt/Dsdt.asl b/AcpiTables/Dsdt/Dsdt.asl
+index 8310919..56c1510 100644
+--- a/AcpiTables/Dsdt/Dsdt.asl
++++ b/AcpiTables/Dsdt/Dsdt.asl
+@@ -414,7 +414,7 @@ Device (JYC0)
+     Name (_HID, "SWOA0910")
+     Name (_UID, Zero)
+     Name (_DEP, Package () { \_SB.GPI0, \_SB.FAN0 })
+-    Method (_STA, 0, NotSerialized) { Return (\_SB.GPU0._STA ()) }
++    Method (_STA, 0, NotSerialized) { Return (0x0F) }
+     Name (_CRS, ResourceTemplate () {
+         // Left UART-C, then right UART-B. Driver validates this IRQ order.
+         Memory32Fixed (ReadWrite, 0x70006200, 0x40)
