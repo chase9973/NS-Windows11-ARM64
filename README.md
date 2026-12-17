@@ -2,6 +2,8 @@
 
 **作者：秋实chasE** · 硬件：Nintendo Switch V2（HAC-001-01 / Mariko T210B01 / Iowa）· Windows 11 ARM64（22621）
 
+项目目前仍在改进 下一步将做出可在Windows电脑上运行的一键式安装程序 敬请期待 
+
 这是一个把 Switch V2 跑成「完整 Windows 11 桌面」的集成仓库：2.4GHz CPU、WDDM GPU 硬件加速、T214 SD 驱动、风扇控制、Joy-Con 手柄、WiFi/蓝牙/音频，以及页面文件、崩溃转储、测试签名和自动运维脚本。
 
 > 本仓库是**在 WinX / Windows-for-Switch-Drivers 基础上的集成层**，不是从零制作 Windows 镜像的完整安装器。开始前请先按 [安装教程](安装教程.md) 准备好可启动的 WinX Windows 11 ARM64 系统。
